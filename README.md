@@ -1,30 +1,44 @@
-# Profil développeur Compose
+# Profil développeur interactif
 
 ## Description
 
-Une application Android avec une seule fiche de profil développeur.
-On y voit un nom, un rôle, une description, des compétences, un contact et une disponibilité.
-Il y a deux actions : une zone cliquable pour la disponibilité et un bouton « Contacter ». Pour l'instant elles ne font rien.
-Tout le code est dans `MainActivity.kt`.
+Un petit portfolio Android en Jetpack Compose : une fiche de profil et une liste de projets.
+On peut rechercher un projet (titre, description ou technologie), le mettre en favori, n'afficher que les favoris, et le nombre de projets affichés se met à jour (« 1 projet affiché », « 4 projets affichés »).
 
-## Notions utilisées
+## États gérés par l'application
 
-- composables et paramètres
-- modifiers (chaînage, padding externe / interne)
-- callbacks
-- accessibilité de base
-- previews
+- texte de recherche (`searchQuery`)
+- filtre « favoris uniquement » (`showOnlyFavorites`)
+- identifiants des projets favoris (`favoriteProjectIds`)
+- liste affichée (`visibleProjects`, calculée à partir des trois états ci-dessus)
+- affichage des informations de contact (état local, voir ci-dessous)
 
-## Explication courte
+## État local
 
-1. **Composables créés** : `ProfilScreen`, `ProfileCard`, `ProfileHeader`, `SkillTag`, `InfoLine`, `AvailabilityZone`, `ContactButton`.
-2. **Écran principal** : `ProfilScreen`.
-3. **Padding externe** : dans `ProfilScreen`, sur `ProfileCard` (`Modifier.padding(16.dp)`), et avec le `innerPadding` du `Scaffold`.
-4. **Padding interne** : dans `ProfileCard`, sur la `Column` qui contient le contenu, et dans `SkillTag` et `AvailabilityZone`.
-5. **Callback** : `ContactButton` et `AvailabilityZone` reçoivent un `onClick`. Dans `MainActivity` il est vide.
-6. **Accessibilité** : `AvailabilityZone` est une zone cliquable que j'ai faite moi-même, donc j'ai mis `Role.Button` et un `contentDescription` pour le lecteur d'écran. Le `Button` de `ContactButton` n'en a pas besoin : il est déjà annoncé comme un bouton avec son texte.
-7. **Réutilisables** : ils reçoivent leurs données en paramètres et acceptent un `modifier`. `SkillTag` sert pour chaque compétence, et les deux previews utilisent les mêmes composables avec des données différentes.
+`showContact` (afficher/masquer les informations de contact) est gardé dans `ProfileCard` avec `rememberSaveable`.
+C'est un détail purement visuel : aucun autre composant ni le ViewModel n'en a besoin. `rememberSaveable` le conserve lors d'une rotation de l'écran.
 
-## Capture
+## State Hoisting
+
+`ProfileScreen` est stateless : il ne stocke rien. Il reçoit `uiState` en paramètre et des callbacks (`onSearchQueryChange`, `onToggleFavoriteFilter`, `onFavoriteClick`). Il ne décide pas comment l'état est stocké, ce qui permet aussi de l'afficher dans les previews avec n'importe quel état.
+
+## ViewModel
+
+`ProfileViewModel` détient l'état principal de l'écran et les actions qui le modifient (recherche, bascule du filtre, ajout/retrait d'un favori). Il ne dépend d'aucun composant Compose.
+
+## StateFlow
+
+Le ViewModel garde un `MutableStateFlow` privé et expose un `StateFlow` public en lecture seule. `ProfileContainer` le collecte avec `collectAsState()` : à chaque nouvel `ProfileUiState` publié, Compose recompose les composables qui lisent cet état. L'utilisateur agit → l'écran appelle un callback → le ViewModel met à jour le flux → l'interface se redessine.
+
+## Organisation du code
+
+- `ProfileViewModel` : état et actions.
+- `ProfileUiState` : classe de l'état UI, avec `visibleProjects` (recherche + filtre).
+- `Project` : modèle de données et projets locaux d'exemple.
+- `ProfileContainer` : relie le ViewModel à Compose (collecte l'état, passe valeurs et callbacks).
+- `ProfileScreen` : écran stateless, avec deux previews (état par défaut / recherche + favoris).
+- `ProfileCard`, `ProjectCard`, `SkillTag`, … : composants réutilisables.
+
+## Capture d'écran
 
 ![Capture de l'application](screenshots/tp-android-screen.png)
