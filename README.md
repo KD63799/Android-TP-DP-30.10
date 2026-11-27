@@ -27,4 +27,4 @@ Tout le code est dans `MainActivity.kt`.
 
 ## Capture
 
-![Capture de l'application](docs/tp-android-screen.png)
+![Capture de l'application](screenshots/tp-android-screen.png)
