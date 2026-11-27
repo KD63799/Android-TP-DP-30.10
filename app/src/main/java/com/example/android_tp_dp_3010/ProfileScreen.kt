@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.FilterChip
@@ -79,6 +80,13 @@ fun ProfileScreen(
                 onValueChange = onSearchQueryChange,
                 label = { Text("Rechercher un projet (titre, technologie…)") },
                 singleLine = true,
+                trailingIcon = {
+                    if (uiState.searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { onSearchQueryChange("") }) {
+                            Icon(Icons.Filled.Clear, contentDescription = "Effacer la recherche")
+                        }
+                    }
+                },
                 modifier = Modifier.fillMaxWidth()
             )
         }
